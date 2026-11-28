@@ -51,11 +51,17 @@ test("home page shows every fact in the content module", () => {
   }
 });
 
-test("home page has no prototype leftovers or scripts", () => {
+test("home page has no prototype leftovers or stray scripts", () => {
   const html = read("index.html");
   assert.ok(!hrefs(html).some((h) => h.includes("?v=")), "no ?v= links");
   assert.ok(!/PROTOTYPE/i.test(textOf(html)), "no PROTOTYPE text");
-  assert.ok(!/<script\b/i.test(html), "no <script> tags");
+  // The only script is the gradient background.
+  const scripts = [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => m[0]);
+  assert.deepEqual(
+    scripts.filter((s) => !/src="\/_astro\/GradientBackground\.astro_[^"]*\.js"/.test(s)),
+    [],
+    "no scripts besides the gradient background",
+  );
 });
 
 test("404 page is built and links home", () => {

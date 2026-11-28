@@ -55,13 +55,38 @@ test("home page has no prototype leftovers or stray scripts", () => {
   const html = read("index.html");
   assert.ok(!hrefs(html).some((h) => h.includes("?v=")), "no ?v= links");
   assert.ok(!/PROTOTYPE/i.test(textOf(html)), "no PROTOTYPE text");
-  // The only script is the gradient background.
+  // The only code is the gradient background; JSON-LD is data, not code.
   const scripts = [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => m[0]);
   assert.deepEqual(
-    scripts.filter((s) => !/src="\/_astro\/GradientBackground\.astro_[^"]*\.js"/.test(s)),
+    scripts.filter(
+      (s) =>
+        !/src="\/_astro\/GradientBackground\.astro_[^"]*\.js"/.test(s) &&
+        s !== '<script type="application/ld+json">',
+    ),
     [],
-    "no scripts besides the gradient background",
+    "no scripts besides the gradient background and JSON-LD",
   );
+});
+
+test("home page describes Lorenzo as a schema.org Person", () => {
+  const html = read("index.html");
+  const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(json, "has JSON-LD");
+  const person = JSON.parse(json[1]);
+  assert.equal(person["@type"], "Person");
+  assert.equal(person.name, name);
+  assert.equal(person.jobTitle, experience[0].titles[0]);
+  assert.deepEqual(person.sameAs, links.map((l) => l.href));
+  for (const l of links) {
+    assert.ok(html.includes(`href="${l.href}" rel="me"`), `${l.label} link has rel="me"`);
+  }
+});
+
+test("search engines can find the sitemap", () => {
+  assert.match(read("robots.txt"), /^Sitemap: https:\/\/lorenzo\.soy\/sitemap-index\.xml$/m);
+  assert.match(read("sitemap-index.xml"), /https:\/\/lorenzo\.soy\/sitemap-0\.xml/);
+  const urls = [...read("sitemap-0.xml").matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(urls, ["https://lorenzo.soy/"], "lists the home page only, not the 404");
 });
 
 test("404 page is built and links home", () => {

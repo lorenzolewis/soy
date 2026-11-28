@@ -5,6 +5,7 @@ import { join } from "node:path";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
 import { decompress } from "wawoff2";
+import { gradientDataUri } from "./gradient-raster";
 
 export const bg = "#0f0f0f";
 export const accent = "#ffc0a8";
@@ -70,7 +71,7 @@ export async function iconSvg(rounded = true) {
   );
 }
 
-/** 1200×630 share image: the name as on the page, the domain below. */
+/** 1200×630 share image: the page's gradient, the name and the domain. */
 export async function ogSvg(name: string, domain: string) {
   return toSvg(
     h(
@@ -83,7 +84,8 @@ export async function ogSvg(name: string, domain: string) {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: 80,
-        background: bg,
+        backgroundColor: bg,
+        backgroundImage: `url(${gradientDataUri(1200, 630, bg)})`,
         fontFamily: "Allo",
       },
       [

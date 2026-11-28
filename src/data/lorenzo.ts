@@ -11,7 +11,8 @@ export interface Experience {
   years: string;
   /** Most senior first. */
   titles: string[];
-  place?: string;
+  /** The organisation's website, if it has one. */
+  href?: string;
 }
 
 export interface Project {
@@ -36,7 +37,12 @@ export const links: Link[] = [
 ];
 
 export const experience: Experience[] = [
-  { org: "English Teacher", years: "2024 – now", titles: [] },
+  {
+    org: "Learn with Lorenzo",
+    years: "2024 – now",
+    titles: ["English Teacher"],
+    href: "https://learnwithlorenzo.com",
+  },
   { org: "CrabNebula", years: "2023 – 2024", titles: ["Senior Marketing Manager"] },
   {
     org: "Accenture",

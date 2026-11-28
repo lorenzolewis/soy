@@ -35,9 +35,10 @@ test("home page shows every fact in the content module", () => {
     assert.ok(hrefs(html).includes(l.href), `links to ${l.href}`);
   }
   for (const e of experience) {
-    for (const s of [e.org, e.years, ...e.titles, ...(e.place ? [e.place] : [])]) {
+    for (const s of [e.org, e.years, ...e.titles]) {
       assert.ok(text.includes(s), `shows experience "${s}"`);
     }
+    if (e.href) assert.ok(hrefs(html).includes(e.href), `links to ${e.href}`);
   }
   for (const p of projects) {
     assert.ok(text.includes(p.name), `shows project ${p.name}`);

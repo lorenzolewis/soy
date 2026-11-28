@@ -1,4 +1,6 @@
 ---
+import { Font } from "astro:assets";
+
 interface Props {
   title?: string;
 }
@@ -11,6 +13,7 @@ const { title = "Lorenzo Lewis" } = Astro.props;
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="/favicon.svg" />
     <title>{title}</title>
+    <Font cssVariable="--font-allo" preload />
   </head>
   <body><slot /></body>
 </html>
@@ -20,12 +23,14 @@ const { title = "Lorenzo Lewis" } = Astro.props;
     --fg: #eaeaea;
     --muted: #999;
     --accent: #ff6a3d;
-    --sans: ui-sans-serif, system-ui, sans-serif;
+    --sans: var(--font-allo);
     --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { background: var(--bg); color: var(--fg); font-family: var(--sans); }
-  body { -webkit-font-smoothing: antialiased; line-height: 1.5; }
+  /* Allo's roundness axis: square body text, round headings. */
+  body { -webkit-font-smoothing: antialiased; line-height: 1.5; font-variation-settings: "ROND" 0; }
+  h1 { font-variation-settings: "ROND" 100; }
   ul { list-style: none; }
   a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: .2em; }
   a:hover { color: var(--accent); text-decoration-color: currentColor; }

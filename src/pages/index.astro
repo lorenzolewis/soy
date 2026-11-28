@@ -19,7 +19,7 @@ import { name, intro, links, experience, projects, openSource } from "../data/lo
           <li>
             <span class="years">{e.years}</span>
             <div>
-              <b>{e.org}</b>{e.place && <span class="muted"> · {e.place}</span>}
+              {e.href ? <a href={e.href}><b>{e.org}</b></a> : <b>{e.org}</b>}
               {e.titles.length > 0 && (
                 <ul class="titles">{e.titles.map((t) => <li>{t}</li>)}</ul>
               )}

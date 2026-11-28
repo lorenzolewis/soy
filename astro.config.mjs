@@ -1,9 +1,12 @@
+import sitemap from "@astrojs/sitemap";
 import { defineConfig, fontProviders } from "astro/config";
 
 const allo = "./src/assets/fonts/allo";
 
 export default defineConfig({
   site: "https://lorenzo.soy",
+  // Writes sitemap-index.xml (linked from public/robots.txt); 404 is left out.
+  integrations: [sitemap()],
   fonts: [
     {
       // Allo (https://allo.joshpuckett.me, SIL OFL), cut down with its configurator.

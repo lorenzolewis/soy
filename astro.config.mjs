@@ -1,13 +1,17 @@
 import { defineConfig, fontProviders } from "astro/config";
 
+const allo = "./src/assets/fonts/allo";
+
 export default defineConfig({
   site: "https://lorenzo.soy",
   fonts: [
     {
-      // Allo (https://allo.joshpuckett.me), from the allo-font package so Renovate
-      // keeps it current. The variable file has the ROND (roundness) axis.
-      // fontProviders.npm() resolves it but can't read the file:// URL it returns
-      // (Astro 7.4), so the local provider points at the package's file.
+      // Allo (https://allo.joshpuckett.me, SIL OFL), cut down with its configurator.
+      // Each file has its roundness fixed, so the weight picks the shape:
+      // 400–600 is square body text, 700 is round headings.
+      // To rebuild, open each link, change what you need and replace the file:
+      //   square: https://allo.joshpuckett.me/configure/141K58qUiv0Uejoo9TSBX8nq
+      //   round:  https://allo.joshpuckett.me/configure/17A6i2C2J2HmJSmqoRXtfxkr
       provider: fontProviders.local(),
       name: "Allo",
       cssVariable: "--font-allo",
@@ -15,9 +19,14 @@ export default defineConfig({
       options: {
         variants: [
           {
-            weight: "100 900",
+            weight: "400 600",
             style: "normal",
-            src: ["./node_modules/allo-font/fonts/webfonts/AlloVariable.woff2"],
+            src: [`${allo}/AlloVariable-400to600-Round0-Text.woff2`],
+          },
+          {
+            weight: 700,
+            style: "normal",
+            src: [`${allo}/Allo-Bold-Round100-Display.woff2`],
           },
         ],
       },

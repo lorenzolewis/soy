@@ -28,9 +28,8 @@ const { title = "Lorenzo Lewis" } = Astro.props;
   }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { background: var(--bg); color: var(--fg); font-family: var(--sans); }
-  /* Allo's roundness axis: square body text, round headings. */
-  body { -webkit-font-smoothing: antialiased; line-height: 1.5; font-variation-settings: "ROND" 0; }
-  h1 { font-variation-settings: "ROND" 100; }
+  /* Allo is square at 400–600 and round at 700 (see astro.config.mjs). */
+  body { -webkit-font-smoothing: antialiased; line-height: 1.5; }
   ul { list-style: none; }
   a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: .2em; }
   a:hover { color: var(--accent); text-decoration-color: currentColor; }

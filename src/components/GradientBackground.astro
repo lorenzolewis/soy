@@ -173,7 +173,7 @@ const config = JSON.stringify({ colors, origin, scale, warp, flow });
     const target = { x: 0.5, y: 0.3, hover: 0 };
     const eased = { ...target };
     addEventListener("pointermove", (e) => {
-      if (e.pointerType === "touch") return;
+      if (e.pointerType === "touch" || reduced.matches) return;
       target.x = e.clientX / innerWidth;
       target.y = 1 - e.clientY / innerHeight;
       target.hover = 1;
@@ -187,7 +187,6 @@ const config = JSON.stringify({ colors, origin, scale, warp, flow });
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uRes, canvas.width, canvas.height);
     };
-    addEventListener("resize", resize);
     resize();
 
     const start = performance.now();
@@ -204,7 +203,13 @@ const config = JSON.stringify({ colors, origin, scale, warp, flow });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else play();
     });
-    reduced.addEventListener("change", play);
+    // Under reduced motion only one still frame is drawn, and redrawn on resize
+    // (resizing clears the canvas); the pointer is ignored.
+    addEventListener("resize", () => { resize(); play(); });
+    reduced.addEventListener("change", () => {
+      if (reduced.matches) target.hover = eased.hover = 0;
+      play();
+    });
     play();
   }
 </script>

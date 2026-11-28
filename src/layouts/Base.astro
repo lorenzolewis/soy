@@ -15,7 +15,10 @@ const { title = "Lorenzo Lewis" } = Astro.props;
     <title>{title}</title>
     <Font cssVariable="--font-allo" preload />
   </head>
-  <body><slot /></body>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+  </body>
 </html>
 <style is:global>
   :root {
@@ -35,6 +38,12 @@ const { title = "Lorenzo Lewis" } = Astro.props;
   a:hover { color: var(--accent); text-decoration-color: currentColor; }
   /* External links end in Allo's north-east arrow. */
   a[href^="http"]::after { content: "\2197" / ""; font-family: var(--font-allo); font-weight: 400; margin-left: .15em; display: inline-block; }
-  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+  /* Skip-link targets take focus but are not controls, so no ring. */
+  [tabindex="-1"]:focus { outline: none; }
+  /* Hidden until focused, then pinned to the top-left corner. */
+  .skip-link { position: absolute; left: 1rem; top: 1rem; z-index: 1; padding: .5rem .75rem; background: var(--bg); color: var(--fg); border-radius: 4px; transform: translateY(calc(-100% - 2rem)); }
+  .skip-link:focus-visible { transform: none; }
+  @media (prefers-reduced-motion: no-preference) { .skip-link { transition: transform .15s; } }
   .label { font: 500 .75rem var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 1rem; }
 </style>

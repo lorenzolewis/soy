@@ -1,0 +1,22 @@
+---
+import { name, intro, work, community, now } from "../../data/lorenzo";
+---
+<main class="a">
+  <h1>{name}</h1>
+  <p class="lead">{intro}</p>
+  <h2>Work</h2>
+  <ul>{work.map((w) => <li><span>{w.years}</span><span>{w.role}, {w.org}</span></li>)}</ul>
+  <h2>Open source</h2>
+  <ul>{community.map((c) => <li><span></span><span>{c.role}, {c.org}</span></li>)}</ul>
+  <h2>Now</h2>
+  <p>{now}</p>
+</main>
+<style>
+  .a { max-width: 36rem; margin: 0 auto; padding: 6rem 1.5rem; font: 1.125rem/1.7 Charter, "Iowan Old Style", Georgia, serif; color: #222; }
+  h1 { font-size: 2.25rem; font-weight: 600; letter-spacing: -0.01em; }
+  .lead { color: #666; margin-top: .25rem; }
+  h2 { font: 600 .75rem/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .12em; color: #999; margin: 3rem 0 1rem; }
+  ul { list-style: none; padding: 0; }
+  li { display: grid; grid-template-columns: 8rem 1fr; padding: .4rem 0; border-top: 1px solid #eee; }
+  li span:first-child { color: #999; font-variant-numeric: tabular-nums; }
+</style>

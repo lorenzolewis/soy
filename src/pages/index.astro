@@ -1,0 +1,32 @@
+---
+// PROTOTYPE: three design directions, switch with ?v=a|b|c or the bar at the bottom.
+// Pick one, then delete src/components/prototype/ and render the winner here.
+import Base from "../layouts/Base.astro";
+import A from "../components/prototype/A_Letter.astro";
+import B from "../components/prototype/B_Index.astro";
+import C from "../components/prototype/C_Cards.astro";
+const variants = [["a", "Letter", A], ["b", "Index", B], ["c", "Cards", C]] as const;
+---
+<Base>
+  {variants.map(([id, , V]) => <div data-variant={id} hidden><V /></div>)}
+  <nav class="proto">
+    <span>PROTOTYPE</span>
+    {variants.map(([id, label]) => <a href={`?v=${id}`} data-for={id}>{label}</a>)}
+  </nav>
+</Base>
+<script>
+  const v = new URLSearchParams(location.search).get("v") ?? "a";
+  document.querySelector<HTMLElement>(`[data-variant="${v}"]`)?.removeAttribute("hidden");
+  document.querySelector(`[data-for="${v}"]`)?.setAttribute("aria-current", "page");
+  addEventListener("keydown", (e) => {
+    const ids = ["a", "b", "c"], i = ids.indexOf(v);
+    if (e.key === "ArrowRight") location.search = `v=${ids[(i + 1) % 3]}`;
+    if (e.key === "ArrowLeft") location.search = `v=${ids[(i + 2) % 3]}`;
+  });
+</script>
+<style>
+  .proto { position: fixed; bottom: 1rem; left: 50%; translate: -50%; display: flex; gap: .25rem; align-items: center; background: #111; color: #fff; padding: .35rem; border-radius: 999px; font: 13px system-ui, sans-serif; box-shadow: 0 4px 20px #0004; }
+  .proto span { padding: 0 .75rem; opacity: .5; font-size: 11px; letter-spacing: .1em; }
+  .proto a { color: inherit; text-decoration: none; padding: .35rem .9rem; border-radius: 999px; }
+  .proto a[aria-current] { background: #fff; color: #111; }
+</style>

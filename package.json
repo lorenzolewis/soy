@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "lint": "oxlint",
     "deploy": "pnpm build && wrangler deploy",
-    "deploy:preview": "pnpm build && wrangler preview"
+    "deploy:preview": "pnpm build && wrangler preview",
+    "test": "node --test test/"
   },
   "dependencies": {
     "astro": "^7.4.13"

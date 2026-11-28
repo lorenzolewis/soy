@@ -75,8 +75,8 @@ const yearsWidth = `${Math.max(...experience.map((e) => e.years.length))}ch`;
   .experience { flex-basis: max-content; max-width: 100%; }
   h1 { font-size: clamp(3rem, 10vw, 8rem); line-height: .9; letter-spacing: -0.04em; font-weight: 700; overflow-wrap: break-word; }
   .intro { color: var(--muted); margin-top: 1.5rem; max-width: 32rem; font-size: 1.125rem; }
-  /* Matches the ↗ that Base.astro puts before external links. */
-  .email::before { content: "@" / ""; font-family: var(--font-allo); font-weight: 400; margin-right: .15em; display: inline-block; }
+  /* Matches the ↗ that Base.astro puts after external links. */
+  .email::after { content: "@" / ""; font-family: var(--font-allo); font-weight: 400; margin-left: .15em; display: inline-block; }
   .links { display: flex; gap: 1.5rem; margin-top: 1.25rem; font: .875rem var(--mono); }
   .rows { display: grid; gap: 1rem; }
   /* Details sit beside the years while their widest title fits on one line,

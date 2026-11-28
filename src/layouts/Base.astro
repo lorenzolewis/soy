@@ -55,7 +55,7 @@ const ogImage = new URL("/og.png", Astro.site);
   a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: .2em; }
   a:hover { color: var(--accent); text-decoration-color: currentColor; }
   /* External links end in Allo's north-east arrow. */
-  a[href^="http"]::before { content: "\2197" / ""; font-family: var(--font-allo); font-weight: 400; margin-right: .15em; display: inline-block; }
+  a[href^="http"]::after { content: "\2197" / ""; font-family: var(--font-allo); font-weight: 400; margin-left: .15em; display: inline-block; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
   /* Skip-link targets take focus but are not controls, so no ring. */
   [tabindex="-1"]:focus { outline: none; }

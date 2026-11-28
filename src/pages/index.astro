@@ -1,11 +1,13 @@
 ---
 import Base from "../layouts/Base.astro";
+import GradientBackground from "../components/GradientBackground.astro";
 import { name, intro, links, experience, projects, openSource } from "../data/lorenzo";
 
 // The years column is as wide as the longest years text, so every row lines up.
 const yearsWidth = `${Math.max(...experience.map((e) => e.years.length))}ch`;
 ---
 <Base title={name}>
+  <GradientBackground />
   <main>
     <header>
       <h1>{name}</h1>

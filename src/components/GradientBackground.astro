@@ -1,0 +1,210 @@
+---
+// A slowly folding radial gradient that bows toward the pointer.
+// Clean-room take on the "Sunrise" preset of shadcn.io's Gradient background:
+// WebGL2, simplex-noise warp, palette mixed in OKLab, no dependencies.
+interface Props {
+  colors?: string[];
+  origin?: "center" | "top" | "bottom" | "left" | "right";
+  scale?: number;   // band width; larger = wider bands
+  warp?: number;    // 0 = clean rings, 2 = heavily folded
+  flow?: number;    // how fast the bands travel outward
+  opacity?: number; // how strongly the scene shows over the page
+}
+const {
+  colors = ["#fde68a", "#fb923c", "#f43f5e", "#7c3aed"],
+  origin = "bottom",
+  scale = 0.9,
+  warp = 0.6,
+  flow = 0,
+  opacity = 1,
+} = Astro.props;
+const config = JSON.stringify({ colors, origin, scale, warp, flow });
+---
+<div class="gradient-bg" aria-hidden="true" style={`--opacity: ${opacity}`}>
+  <canvas data-config={config}></canvas>
+</div>
+
+<style>
+  .gradient-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--opacity);
+  }
+  canvas { width: 100%; height: 100%; display: block; }
+</style>
+
+<script>
+  type Config = { colors: string[]; origin: string; scale: number; warp: number; flow: number };
+
+  const canvas = document.querySelector<HTMLCanvasElement>(".gradient-bg canvas");
+  const gl = canvas?.getContext("webgl2", { premultipliedAlpha: false, antialias: false });
+
+  if (canvas && gl) {
+    const cfg: Config = JSON.parse(canvas.dataset.config!);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+    // sRGB hex → OKLab, so the shader can blend perceptually.
+    const toOklab = (hex: string) => {
+      const n = parseInt(hex.replace("#", ""), 16);
+      const lin = (c: number) => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      const [r, g, b] = [lin(n >> 16 & 255), lin(n >> 8 & 255), lin(n & 255)];
+      const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+      const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+      const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+      return [
+        0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+        1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+        0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+      ];
+    };
+    const palette = cfg.colors.slice(0, 8).map(toOklab);
+    const bg = toOklab(getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#0f0f0f");
+    const origins: Record<string, [number, number]> = {
+      center: [0.5, 0.5], top: [0.5, 1], bottom: [0.5, -0.1], left: [0, 0.5], right: [1, 0.5],
+    };
+
+    const vert = `#version 300 es
+      in vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`;
+
+    const frag = `#version 300 es
+      precision highp float;
+      uniform vec2 uRes, uOrigin, uMouse;
+      uniform float uTime, uScale, uWarp, uFlow, uHover;
+      uniform vec3 uPal[8], uBg;
+      uniform int uN;
+      out vec4 o;
+
+      // 2D simplex noise (Ashima / Stefan Gustavson, MIT).
+      vec3 perm(vec3 x) { return mod(((x * 34.) + 1.) * x, 289.); }
+      float snoise(vec2 v) {
+        const vec4 C = vec4(.211324865405187, .366025403784439, -.577350269189626, .024390243902439);
+        vec2 i = floor(v + dot(v, C.yy)), x0 = v - i + dot(i, C.xx);
+        vec2 i1 = x0.x > x0.y ? vec2(1, 0) : vec2(0, 1);
+        vec4 x12 = x0.xyxy + C.xxzz; x12.xy -= i1;
+        i = mod(i, 289.);
+        vec3 p = perm(perm(i.y + vec3(0, i1.y, 1)) + i.x + vec3(0, i1.x, 1));
+        vec3 m = max(.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.);
+        m = m * m; m = m * m;
+        vec3 x = 2. * fract(p * C.www) - 1., h = abs(x) - .5, a0 = x - floor(x + .5);
+        m *= 1.79284291400159 - .85373472095314 * (a0 * a0 + h * h);
+        vec3 g = vec3(a0.x * x0.x + h.x * x0.y, a0.yz * x12.xz + h.yz * x12.yw);
+        return 130. * dot(m, g);
+      }
+
+      vec3 oklabToSrgb(vec3 c) {
+        float l = c.x + .3963377774 * c.y + .2158037573 * c.z;
+        float m = c.x - .1055613458 * c.y - .0638541728 * c.z;
+        float s = c.x - .0894841775 * c.y - 1.291485548 * c.z;
+        l *= l * l; m *= m * m; s *= s * s;
+        vec3 lin = vec3(
+          4.0767416621 * l - 3.3077115913 * m + .2309699292 * s,
+         -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s,
+         -.0041960771 * l - .7034186147 * m + 1.707614701 * s);
+        lin = clamp(lin, 0., 1.);
+        return mix(lin * 12.92, 1.055 * pow(lin, vec3(1. / 2.4)) - .055, step(.0031308, lin));
+      }
+
+      void main() {
+        float k = min(uRes.x, uRes.y);
+        vec2 p = gl_FragCoord.xy / k;
+        vec2 c = uOrigin * uRes / k;
+        vec2 m = uMouse * uRes / k;
+
+        // Slow noise folds the rings.
+        float t = uTime * .04;
+        float n = snoise(p * .9 + vec2(t, -t * .7)) + .5 * snoise(p * 1.8 - vec2(t * .6, t));
+
+        // Bands bow toward the pointer, strongest right under it.
+        float near = exp(-dot(p - m, p - m) * 9.) * uHover;
+        float d = distance(p, c) - near * .12 + n * uWarp * .18;
+
+        // Position along the palette, run first→last and back so only neighbours blend.
+        float x = d / uScale - uTime * uFlow * .05;
+        float span = float(uN - 1);
+        float tri = 1. - abs(1. - mod(x, 2.));
+        float f = tri * span;
+        int i = int(min(floor(f), span - 1.));
+        vec3 col = mix(uPal[i], uPal[i + 1], smoothstep(0., 1., fract(f)));
+
+        // On a dark page the troughs between bands sink into the surface.
+        float crest = .5 + .5 * cos(x * 6.2831 * 1.5 + n * 1.5);
+        float lift = mix(.35, 1., crest) * smoothstep(1.6 * uScale, .0, d);
+        lift = clamp(lift + near * .35, 0., 1.);
+        col = mix(uBg, col, lift);
+
+        // Cap lightness (OKLab L 0.45 ≈ luminance 0.09) so light text keeps
+        // at least 4.5:1 everywhere; hue and chroma are untouched.
+        col.x = min(col.x, .45);
+
+        o = vec4(oklabToSrgb(col), 1.);
+      }`;
+
+    const compile = (type: number, src: string) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+      return s;
+    };
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vert));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, frag));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    const u = (name: string) => gl.getUniformLocation(prog, name);
+    gl.uniform2fv(u("uOrigin"), origins[cfg.origin] ?? origins.center);
+    gl.uniform1f(u("uScale"), cfg.scale);
+    gl.uniform1f(u("uWarp"), cfg.warp);
+    gl.uniform1f(u("uFlow"), cfg.flow);
+    gl.uniform1i(u("uN"), palette.length);
+    gl.uniform3fv(u("uPal"), palette.flat());
+    gl.uniform3fv(u("uBg"), bg);
+    const uRes = u("uRes"), uTime = u("uTime"), uMouse = u("uMouse"), uHover = u("uHover");
+
+    // Pointer, eased so the bands drift after the cursor rather than snapping.
+    const target = { x: 0.5, y: 0.3, hover: 0 };
+    const eased = { ...target };
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      target.x = e.clientX / innerWidth;
+      target.y = 1 - e.clientY / innerHeight;
+      target.hover = 1;
+    }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => (target.hover = 0));
+
+    const resize = () => {
+      const dpr = Math.min(devicePixelRatio, 2) * 0.5; // soft bands don't need full resolution
+      canvas.width = Math.round(innerWidth * dpr);
+      canvas.height = Math.round(innerHeight * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+    };
+    addEventListener("resize", resize);
+    resize();
+
+    const start = performance.now();
+    let raf = 0;
+    const frame = (now: number) => {
+      for (const k of ["x", "y", "hover"] as const) eased[k] += (target[k] - eased[k]) * 0.05;
+      gl.uniform1f(uTime, (now - start) / 1000);
+      gl.uniform2f(uMouse, eased.x, eased.y);
+      gl.uniform1f(uHover, eased.hover);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      raf = reduced.matches ? 0 : requestAnimationFrame(frame);
+    };
+    const play = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); };
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else play();
+    });
+    reduced.addEventListener("change", play);
+    play();
+  }
+</script>

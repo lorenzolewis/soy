@@ -65,7 +65,14 @@ import { name, intro, links, experience, projects, openSource } from "../data/lo
   .rows { display: grid; gap: 1rem; }
   .rows > li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1.25rem; }
   .years { font: .875rem var(--mono); color: var(--muted); padding-top: .1rem; white-space: nowrap; }
-  .titles { color: var(--muted); margin-top: .25rem; }
+  /* Hanging indent and spacing, so a wrapped title still reads as one title. */
+  .titles { color: var(--muted); margin-top: .25rem; display: grid; gap: .3rem; line-height: 1.35; }
+  .titles > li { padding-left: 1rem; text-indent: -1rem; }
+  /* Phones: years above the organisation, so titles get the full width. */
+  @media (max-width: 30rem) {
+    .rows { gap: 1.5rem; }
+    .rows > li { grid-template-columns: 1fr; gap: .25rem; }
+  }
   .items { display: grid; gap: .75rem; }
   .items > li { display: flex; flex-direction: column; }
   .muted { color: var(--muted); }

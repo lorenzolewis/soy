@@ -36,7 +36,7 @@ export const links: Link[] = [
 ];
 
 export const experience: Experience[] = [
-  { org: "English Teacher", years: "2024 – now", titles: [], place: "Valencia, Spain" },
+  { org: "English Teacher", years: "2024 – now", titles: [] },
   { org: "CrabNebula", years: "2023 – 2024", titles: ["Senior Marketing Manager"] },
   {
     org: "Accenture",

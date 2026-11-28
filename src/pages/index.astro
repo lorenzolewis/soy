@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import GradientBackground from "../components/GradientBackground.astro";
-import { name, intro, links, experience, projects, openSource } from "../data/lorenzo";
+import { name, intro, email, links, experience, projects, openSource } from "../data/lorenzo";
 
 // The years column is as wide as the longest years text, so every row lines up.
 const yearsWidth = `${Math.max(...experience.map((e) => e.years.length))}ch`;
@@ -12,6 +12,7 @@ const yearsWidth = `${Math.max(...experience.map((e) => e.years.length))}ch`;
     <header>
       <h1>{name}</h1>
       <p class="intro">{intro}</p>
+      <p class="contact"><a href={`mailto:${email}`}>Get in touch <span class="muted">{email}</span></a></p>
       <ul class="links">
         {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
       </ul>
@@ -72,6 +73,8 @@ const yearsWidth = `${Math.max(...experience.map((e) => e.years.length))}ch`;
   .experience { flex-basis: max-content; max-width: 100%; }
   h1 { font-size: clamp(3rem, 10vw, 8rem); line-height: .9; letter-spacing: -0.04em; font-weight: 700; overflow-wrap: break-word; }
   .intro { color: var(--muted); margin-top: 1.5rem; max-width: 32rem; font-size: 1.125rem; }
+  .contact { margin-top: 1.5rem; font-size: 1.125rem; font-weight: 600; }
+  .contact .muted { font: 400 .875rem var(--mono); margin-left: .5rem; }
   .links { display: flex; gap: 1.5rem; margin-top: 1.25rem; font: .875rem var(--mono); }
   .rows { display: grid; gap: 1rem; }
   /* Details sit beside the years while their widest title fits on one line,

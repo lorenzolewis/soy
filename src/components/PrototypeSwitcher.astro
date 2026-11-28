@@ -1,0 +1,47 @@
+---
+// PROTOTYPE: floating variant switcher. Dev only; delete once a variant wins.
+interface Props { variants: { key: string; name: string }[] }
+const { variants } = Astro.props;
+---
+{import.meta.env.DEV && (
+  <div class="proto-switcher" data-variants={JSON.stringify(variants)}>
+    <button type="button" data-step="-1" aria-label="Previous variant">←</button>
+    <span></span>
+    <button type="button" data-step="1" aria-label="Next variant">→</button>
+  </div>
+)}
+
+<script>
+  const bar = document.querySelector<HTMLElement>(".proto-switcher");
+  if (bar) {
+    const variants: { key: string; name: string }[] = JSON.parse(bar.dataset.variants!);
+    const keys = variants.map((v) => v.key);
+    const current = new URLSearchParams(location.search).get("variant") ?? keys[0];
+    const now = variants.find((v) => v.key === current);
+    bar.querySelector("span")!.textContent = `${current} (${now?.name})`;
+    const go = (step: number) => {
+      const i = (keys.indexOf(current) + step + keys.length) % keys.length;
+      const url = new URL(location.href);
+      url.searchParams.set("variant", keys[i]);
+      location.replace(url);
+    };
+    bar.querySelectorAll<HTMLButtonElement>("button").forEach((b) =>
+      b.addEventListener("click", () => go(Number(b.dataset.step))));
+    addEventListener("keydown", (e) => {
+      const t = e.target as HTMLElement;
+      if (t.closest("input, textarea, [contenteditable]")) return;
+      if (e.key === "ArrowLeft") go(-1);
+      if (e.key === "ArrowRight") go(1);
+    });
+  }
+</script>
+
+<style>
+  .proto-switcher {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 1000;
+    display: flex; align-items: center; gap: .75rem; padding: .4rem .6rem;
+    background: #fff; color: #000; border-radius: 999px; font: 600 .8rem system-ui;
+    box-shadow: 0 4px 20px rgb(0 0 0 / .5);
+  }
+  .proto-switcher button { all: unset; cursor: pointer; padding: .1rem .5rem; }
+</style>

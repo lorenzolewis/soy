@@ -57,13 +57,14 @@ const yearsWidth = `${Math.max(...experience.map((e) => e.years.length))}ch`;
      the others share what is left and drop to the next line when it runs out. */
   main {
     min-height: 100vh;
-    padding: 8vw;
+    padding: 1.5rem;
     display: flex;
     flex-wrap: wrap;
     gap: 4rem;
     align-content: start;
     container-type: inline-size;
   }
+  @media (min-width: 48rem) { main { padding: 4rem; } }
   header { flex-basis: 100%; }
   section { flex: 1 1 16rem; }
   .experience { flex-basis: max-content; max-width: 100%; }
@@ -84,7 +85,7 @@ const yearsWidth = `${Math.max(...experience.map((e) => e.years.length))}ch`;
     .details { flex-basis: 100%; }
   }
   .items { display: grid; gap: .75rem; }
-  .items > li { display: flex; flex-direction: column; }
+  .items > li { display: flex; flex-direction: column; align-items: flex-start; }
   .muted { color: var(--muted); }
   b { font-weight: 600; }
 </style>

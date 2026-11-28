@@ -1,0 +1,21 @@
+---
+// schema.org Person data for search engines, built only from src/data/lorenzo.ts.
+import { name, intro, links, experience } from "../data/lorenzo";
+
+const current = experience[0];
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name,
+  description: intro,
+  url: Astro.site?.href,
+  jobTitle: current.titles[0],
+  worksFor: {
+    "@type": "Organization",
+    name: current.org,
+    ...(current.href && { url: current.href }),
+  },
+  sameAs: links.map((l) => l.href),
+};
+---
+<script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />

@@ -1,19 +1,21 @@
 ---
 import Base from "../layouts/Base.astro";
 import GradientBackground from "../components/GradientBackground.astro";
+import PersonSchema from "../components/PersonSchema.astro";
 import { name, intro, links, experience, projects, openSource } from "../data/lorenzo";
 
 // The years column is as wide as the longest years text, so every row lines up.
 const yearsWidth = `${Math.max(...experience.map((e) => e.years.length))}ch`;
 ---
 <Base title={name}>
+  <PersonSchema />
   <GradientBackground />
   <main>
     <header>
       <h1>{name}</h1>
       <p class="intro">{intro}</p>
       <ul class="links">
-        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        {links.map((l) => <li><a href={l.href} rel="me">{l.label}</a></li>)}
       </ul>
     </header>
 

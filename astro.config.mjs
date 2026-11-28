@@ -8,9 +8,9 @@ export default defineConfig({
     {
       // Allo (https://allo.joshpuckett.me, SIL OFL), cut down with its configurator.
       // Each file has its roundness fixed, so the weight picks the shape:
-      // 400–600 is square body text, 700 is round headings.
+      // 400–600 is square body text (with arrows), 700 is round headings.
       // To rebuild, open each link, change what you need and replace the file:
-      //   square: https://allo.joshpuckett.me/configure/141K58qUiv0Uejoo9TSBX8nq
+      //   square: https://allo.joshpuckett.me/configure/141K58qUiv0UejooJStVCmsO
       //   round:  https://allo.joshpuckett.me/configure/17A6i2C2J2HmJSmqoRXtfxkr
       provider: fontProviders.local(),
       name: "Allo",

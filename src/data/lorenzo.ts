@@ -31,6 +31,9 @@ export const name = "Lorenzo Lewis";
 export const intro =
   "Engineer and English teacher based in Valencia, with a background in automation, developer tools and open source.";
 
+/** The public contact address, confirmed by Lorenzo (2026-11-28). */
+export const email = "me@lorenzo.soy";
+
 export const links: Link[] = [
   { label: "GitHub", href: "https://github.com/lorenzolewis" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/lorenzolewis" },

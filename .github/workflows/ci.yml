@@ -39,6 +39,9 @@ jobs:
       - name: Lint
         run: pnpm lint
 
-      # `build` runs `tsc -b` before `vite build`, so it also typechecks
+      # `build` runs `astro check` before `astro build`, so it also typechecks
       - name: Typecheck and build
         run: pnpm build
+
+      - name: Test built site
+        run: pnpm test

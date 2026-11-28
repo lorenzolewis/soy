@@ -1,0 +1,90 @@
+---
+import Base from "../layouts/Base.astro";
+import { name, intro, links, experience, projects, openSource } from "../data/lorenzo";
+
+// The years column is as wide as the longest years text, so every row lines up.
+const yearsWidth = `${Math.max(...experience.map((e) => e.years.length))}ch`;
+---
+<Base title={name}>
+  <main>
+    <header>
+      <h1>{name}</h1>
+      <p class="intro">{intro}</p>
+      <ul class="links">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </header>
+
+    <section class="experience" aria-labelledby="experience" style={`--years-width: ${yearsWidth}`}>
+      <h2 id="experience" class="label">Experience</h2>
+      <ul class="rows">
+        {experience.map((e) => (
+          <li>
+            <span class="years">{e.years}</span>
+            <div class="details">
+              {e.href ? <a href={e.href}><b>{e.org}</b></a> : <b>{e.org}</b>}
+              {e.titles.length > 0 && (
+                <ul class="titles">{e.titles.map((t) => <li>{t}</li>)}</ul>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="projects">
+      <h2 id="projects" class="label">Projects</h2>
+      <ul class="items">
+        {projects.map((p) => (
+          <li><b>{p.name}</b> <span class="muted">{p.description}</span></li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="open-source">
+      <h2 id="open-source" class="label">Open source, previously</h2>
+      <ul class="items">
+        {openSource.map((o) => (
+          <li><a href={o.href}><b>{o.project}</b></a> <span class="muted">{o.role}</span></li>
+        ))}
+      </ul>
+    </section>
+  </main>
+</Base>
+
+<style>
+  /* Sections wrap like words: Experience asks for its full content width,
+     the others share what is left and drop to the next line when it runs out. */
+  main {
+    min-height: 100vh;
+    padding: 8vw;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4rem;
+    align-content: start;
+    container-type: inline-size;
+  }
+  header { flex-basis: 100%; }
+  section { flex: 1 1 16rem; }
+  .experience { flex-basis: max-content; max-width: 100%; }
+  h1 { font-size: clamp(3rem, 10vw, 8rem); line-height: .9; letter-spacing: -0.04em; font-weight: 700; overflow-wrap: break-word; }
+  .intro { color: var(--muted); margin-top: 1.5rem; max-width: 32rem; font-size: 1.125rem; }
+  .links { display: flex; gap: 1.5rem; margin-top: 1.25rem; font: .875rem var(--mono); }
+  .rows { display: grid; gap: 1rem; }
+  /* Details sit beside the years while their widest title fits on one line,
+     and move under the years when it doesn't. */
+  .rows > li { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+  .years { flex: none; min-width: var(--years-width); font: .875rem var(--mono); color: var(--muted); padding-top: .1rem; white-space: nowrap; }
+  .details { flex: 1 1 max-content; max-width: 100%; }
+  .titles { color: var(--muted); margin-top: .25rem; }
+  /* When the page is narrower than Experience's content (about 27rem with the
+     current titles), every row puts its years above the details, so rows match.
+     Raise this if a longer title is added. */
+  @container (width < 27rem) {
+    .details { flex-basis: 100%; }
+  }
+  .items { display: grid; gap: .75rem; }
+  .items > li { display: flex; flex-direction: column; }
+  .muted { color: var(--muted); }
+  b { font-weight: 600; }
+</style>

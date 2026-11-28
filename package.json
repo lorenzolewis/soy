@@ -4,28 +4,21 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
     "lint": "oxlint",
-    "preview": "vite preview",
     "deploy": "pnpm build && wrangler deploy",
-    "deploy:preview": "pnpm build && wrangler preview"
+    "deploy:preview": "pnpm build && wrangler preview",
+    "test": "node --test test/"
   },
   "dependencies": {
-    "@counterscale/tracker": "^3.4.1",
-    "@xyflow/react": "^12.12.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "astro": "^7.4.13"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.69.0",
-    "@types/node": "^24.19.2",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
+    "@astrojs/check": "latest",
     "oxlint": "^1.90.0",
-    "typescript": "~7.0.2",
-    "vite": "^8.3.6",
+    "typescript": "~6.0.3",
     "wrangler": "^4.160.1"
   },
   "packageManager": "pnpm@10.34.5"

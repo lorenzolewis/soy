@@ -62,6 +62,7 @@ const yearsWidth = `${Math.max(...experience.map((e) => e.years.length))}ch`;
     flex-wrap: wrap;
     gap: 4rem;
     align-content: start;
+    container-type: inline-size;
   }
   header { flex-basis: 100%; }
   section { flex: 1 1 16rem; }
@@ -76,6 +77,12 @@ const yearsWidth = `${Math.max(...experience.map((e) => e.years.length))}ch`;
   .years { flex: none; min-width: var(--years-width); font: .875rem var(--mono); color: var(--muted); padding-top: .1rem; white-space: nowrap; }
   .details { flex: 1 1 max-content; max-width: 100%; }
   .titles { color: var(--muted); margin-top: .25rem; }
+  /* When the page is narrower than Experience's content (about 27rem with the
+     current titles), every row puts its years above the details, so rows match.
+     Raise this if a longer title is added. */
+  @container (width < 27rem) {
+    .details { flex-basis: 100%; }
+  }
   .items { display: grid; gap: .75rem; }
   .items > li { display: flex; flex-direction: column; }
   .muted { color: var(--muted); }

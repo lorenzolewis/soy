@@ -61,15 +61,20 @@ const yearsWidth = `${Math.max(...experience.map((e) => e.years.length))}ch`;
   /* Sections wrap like words: Experience asks for its full content width,
      the others share what is left and drop to the next line when it runs out. */
   main {
+    --pad: 1.5rem;
     min-height: 100vh;
-    padding: 1.5rem;
+    /* Keep text clear of notches and the home indicator now the page runs edge to edge. */
+    padding: var(--pad);
+    padding-left: max(var(--pad), env(safe-area-inset-left));
+    padding-right: max(var(--pad), env(safe-area-inset-right));
+    padding-bottom: max(var(--pad), env(safe-area-inset-bottom));
     display: flex;
     flex-wrap: wrap;
     gap: 4rem;
     align-content: start;
     container-type: inline-size;
   }
-  @media (min-width: 48rem) { main { padding: 4rem; } }
+  @media (min-width: 48rem) { main { --pad: 4rem; } }
   header { flex-basis: 100%; }
   section { flex: 1 1 16rem; }
   .experience { flex-basis: max-content; max-width: 100%; }

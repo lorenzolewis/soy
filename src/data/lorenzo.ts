@@ -18,6 +18,10 @@ export interface Experience {
 export interface Project {
   name: string;
   description: string;
+  /** Where the project can be seen, if it is public. */
+  href?: string;
+  /** Not open to the public; shown with a lock. */
+  private?: boolean;
 }
 
 export interface OpenSourceRole {
@@ -59,7 +63,16 @@ export const experience: Experience[] = [
 ];
 
 export const projects: Project[] = [
-  { name: "Board", description: "A live, collaborative space for teaching online." },
+  {
+    name: "Board",
+    description: "A live, collaborative space for teaching online.",
+    private: true,
+  },
+  {
+    name: "Tá Falado",
+    description: "A mobile-friendly archive of the Brazilian Portuguese podcast.",
+    href: "https://tafalado.lorenzo.soy",
+  },
 ];
 
 export const openSource: OpenSourceRole[] = [
